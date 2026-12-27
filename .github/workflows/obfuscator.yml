@@ -1,0 +1,23 @@
+name: Obfuscate
+permissions:
+  contents: write
+on:
+  workflow_dispatch:
+jobs:
+  obfuscate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g javascript-obfuscator
+      - run: |
+          javascript-obfuscator _worker.js --output _worker.obf.js --compact true --identifier-names-generator hexadecimal --string-array true --string-array-rotate true --string-array-shuffle true --string-array-encoding base64 --string-array-threshold 0.75
+          mv _worker.obf.js _worker.js
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add _worker.js
+          git commit -m "obfuscate worker" || echo "no changes"
+          git push
